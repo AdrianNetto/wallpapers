@@ -15,7 +15,7 @@ This project displays a collection of **389 wallpapers**, originally sourced fro
 
 ## 📸 Preview
 
-![Preview of the Gallery](./public/preview.png)
+![Preview of the Gallery](./public/preview.jpg)
 
 ## 🛠️ How to Setup the Project
 
