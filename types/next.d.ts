@@ -8,4 +8,7 @@ declare module 'next' {
 export interface Wallpaper {
   id: string
   url: string
+  /** Pixel size, when listed in data/dimensions.json */
+  width?: number
+  height?: number
 }
