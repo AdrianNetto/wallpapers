@@ -1,26 +1,124 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --color-*: initial;
+  --color-paper: #e9e7e2;
+  --color-ink: #1c1b19;
+  --color-muted: #5f5b54;
+  --color-line: #c9c5bc;
+  --color-accent: #1e5a46;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-serif: var(--font-mincho);
+  --font-mono: var(--font-code);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    color-scheme: light;
+    background: var(--color-paper);
+  }
+
+  body {
+    color: var(--color-ink);
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+
+  h1,
+  h2 {
+    font-family: var(--font-serif);
+    font-weight: 500;
+  }
+
+  a,
+  button {
+    text-underline-offset: 0.3em;
+    text-decoration-thickness: 1px;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 4px;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  .text-link {
+    color: var(--color-accent);
+    cursor: pointer;
+  }
+
+  .text-link:hover {
+    text-decoration-line: underline;
+  }
+
+  /* Contact sheet: full rows of equal height, widths set by each image's ratio. */
+  .sheet {
+    --gap: 0.75rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem var(--gap);
+  }
+
+  .sheet > li {
+    width: 100%;
+  }
+
+  @media (min-width: 600px) {
+    .sheet > li {
+      width: calc((100% - var(--gap)) * var(--share-2));
+    }
+  }
+
+  @media (min-width: 900px) {
+    .sheet > li {
+      width: calc((100% - 2 * var(--gap)) * var(--share-3));
+    }
+  }
+
+  @media (min-width: 1200px) {
+    .sheet > li {
+      width: calc((100% - 3 * var(--gap)) * var(--share-4));
+    }
+  }
+
+  .print {
+    background: var(--color-line);
+  }
+
+  /* Largest size that fits the column and leaves room for the caption row. */
+  .print-large {
+    --width: max(18rem, (100svh - 12rem) * var(--ratio));
+    width: min(100%, var(--width));
+  }
+
+  /* Ends where the image ends, but never too narrow for its own contents. */
+  .print-caption {
+    --width: max(44rem, (100svh - 12rem) * var(--ratio));
+    max-width: var(--width);
+  }
+
+  .fade-in {
+    opacity: 0;
+    transition: opacity 300ms ease-out;
+  }
+
+  .fade-in[data-loaded='true'] {
+    opacity: 1;
+  }
+
+  @media (scripting: none) {
+    .fade-in {
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fade-in {
+      transition: none;
+    }
+  }
 }

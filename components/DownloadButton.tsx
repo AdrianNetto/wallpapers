@@ -1,22 +1,13 @@
 'use client'
 
-import { FiDownload } from 'react-icons/fi'
+import { useState } from 'react'
 
-async function handleDownload(wallpaper: { id: string; url: string }) {
-  try {
-    const response = await fetch(wallpaper.url)
-    const blob = await response.blob()
-    const url = window.URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = `wallpaper-${wallpaper.id}.jpg`
-    document.body.appendChild(a)
-    a.click()
-    document.body.removeChild(a)
-    window.URL.revokeObjectURL(url)
-  } catch (error) {
-    console.error('Download failed:', error)
-  }
+type Status = 'idle' | 'downloading' | 'failed'
+
+const LABELS: Record<Status, string> = {
+  idle: 'Download HD',
+  downloading: 'Downloading…',
+  failed: 'Download failed, try again',
 }
 
 export default function DownloadButton({
@@ -24,12 +15,32 @@ export default function DownloadButton({
 }: {
   wallpaper: { id: string; url: string }
 }) {
+  const [status, setStatus] = useState<Status>('idle')
+
+  async function handleDownload() {
+    if (status === 'downloading') return
+    setStatus('downloading')
+    try {
+      const response = await fetch(wallpaper.url)
+      if (!response.ok) throw new Error(`HTTP ${response.status}`)
+      const url = window.URL.createObjectURL(await response.blob())
+      const a = document.createElement('a')
+      a.href = url
+      a.download = `wallpaper-${wallpaper.id}.${wallpaper.url.split('.').pop()}`
+      document.body.appendChild(a)
+      a.click()
+      document.body.removeChild(a)
+      window.URL.revokeObjectURL(url)
+      setStatus('idle')
+    } catch (error) {
+      console.error('Download failed:', error)
+      setStatus('failed')
+    }
+  }
+
   return (
-    <button
-      onClick={() => handleDownload(wallpaper)}
-      className="flex items-center justify-center gap-2 px-6 py-3 bg-pink-600 hover:bg-pink-700 text-white font-bold rounded-lg transition-colors cursor-pointer"
-    >
-      <FiDownload /> Download HD
+    <button type="button" onClick={handleDownload} className="text-link self-start py-2 sm:self-auto">
+      <span aria-live="polite">{LABELS[status]}</span>
     </button>
   )
 }

@@ -1,101 +1,53 @@
 import Link from 'next/link'
-import Image from 'next/image'
-import { FiSearch } from 'react-icons/fi'
-import { Wallpaper } from '@/types/next'
+import ContactSheet from '@/components/ContactSheet'
+import Header from '@/components/Header'
+import Pagination from '@/components/Pagination'
 import { wallpapersPromise } from '@/data/wallpapers'
+import { ITEMS_PER_PAGE } from '@/lib/catalog'
 
-const ITEMS_PER_PAGE = 24
+type Param = string | string[] | undefined
+
+const first = (value: Param) => (Array.isArray(value) ? value[0] : value) ?? ''
 
 export default async function Home({
   searchParams,
 }: {
-  searchParams: Promise<{ page?: string; search?: string } | undefined>
+  searchParams: Promise<{ page?: Param; search?: Param }>
 }) {
-
   const params = await searchParams
-  const page = params?.page ? Number(params.page) : 1
-  const search = params?.search ?? ''
+  const search = first(params.search).trim()
+  // Accept the number as printed in the captions, e.g. "No. 0042"
+  const query = search.replace(/^no\.?\s*/i, '')
 
-  const wallpapers = await wallpapersPromise;
-
-  const filteredWallpapers = search
-    ? wallpapers.filter((wp) => wp.id.includes(search))
+  const wallpapers = await wallpapersPromise
+  const matches = query
+    ? wallpapers.filter((wallpaper) => wallpaper.id.includes(query))
     : wallpapers
 
-  const totalPages = Math.ceil(filteredWallpapers.length / ITEMS_PER_PAGE)
-  const paginatedWallpapers = filteredWallpapers.slice(
-    (page - 1) * ITEMS_PER_PAGE,
-    page * ITEMS_PER_PAGE
-  )
+  const totalPages = Math.max(1, Math.ceil(matches.length / ITEMS_PER_PAGE))
+  const requested = Math.trunc(Number(first(params.page))) || 1
+  const page = Math.min(Math.max(requested, 1), totalPages)
+  const visible = matches.slice((page - 1) * ITEMS_PER_PAGE, page * ITEMS_PER_PAGE)
 
   return (
-    <div className="min-h-screen bg-gray-900 text-gray-100">
-      <main className="container mx-auto px-4 py-8">
-        <h1 className="text-4xl font-bold mb-8 text-center text-purple-400">
-          Wallpapers Collection
-        </h1>
-
-        <div className="relative max-w-md mx-auto mb-12">
-          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-            <FiSearch className="text-purple-300" />
-          </div>
-          <form method="get">
-            <input
-              type="text"
-              name="search"
-              placeholder="Search by ID (e.g. 00001)..."
-              className="w-full pl-10 pr-4 py-3 bg-gray-800 border-2 border-purple-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-400 text-white"
-              defaultValue={search}
-            />
-          </form>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-            {paginatedWallpapers.map((wallpaper: Wallpaper) => (
-            <Link
-              key={wallpaper.id}
-              href={`/wallpaper/${wallpaper.id}`}
-              className="group relative overflow-hidden rounded-lg border-2 border-purple-600 hover:border-pink-500 transition-all duration-300 hover:scale-105"
-            >
-              <div className="aspect-video relative">
-              <Image
-                  src={wallpaper.url}
-                  alt={`Wallpaper ${wallpaper.id}`}
-                  fill
-                  className="object-cover group-hover:opacity-80 transition-opacity"
-                  sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, 25vw"
-                  loading="lazy"
-                  placeholder="blur"
-                  blurDataURL="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkqAcAAIUAgUW0RjgAAAAASUVORK5CYII="
-                />
-              </div>
-              <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black to-transparent p-3">
-                <span className="font-mono text-sm text-pink-300">
-                  ID: {wallpaper.id}
-                </span>
-              </div>
+    <>
+      <Header isHome search={search} />
+      <main>
+        {search && (
+          <p className="pb-5">
+            {matches.length === 0
+              ? `No wallpaper matches “${search}”. Numbers run from 0000 to ${String(wallpapers.length - 1).padStart(4, '0')}.`
+              : `${matches.length} ${matches.length === 1 ? 'match' : 'matches'} for “${search}”.`}{' '}
+            <Link href="/" className="text-link">
+              Show all
             </Link>
-          ))}
-        </div>
-
+          </p>
+        )}
+        <ContactSheet key={`${page}-${search}`} wallpapers={visible} />
         {totalPages > 1 && (
-          <div className="flex flex-wrap justify-center mt-12 gap-2">
-            {Array.from({ length: totalPages }, (_, i) => (
-              <Link
-          key={i + 1}
-          href={`/?page=${i + 1}${search ? `&search=${search}` : ''}`}
-          className={`px-3 py-2 rounded-md font-medium text-sm sm:px-4 sm:py-2 sm:text-base ${
-            page === i + 1
-              ? 'bg-purple-600 text-white'
-              : 'bg-gray-800 text-gray-300 hover:bg-gray-700'
-          }`}
-              >
-          {i + 1}
-              </Link>
-            ))}
-          </div>
+          <Pagination page={page} totalPages={totalPages} search={search} />
         )}
       </main>
-    </div>
+    </>
   )
 }
