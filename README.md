@@ -22,13 +22,13 @@ This project displays a collection of **389 wallpapers**, originally sourced fro
 1. **Install the dependences:**
 
 ```bash
-npm install
+pnpm install
 ```
 
 2. **Start the development server:**
 
 ```bash
-npm run dev
+pnpm dev
 ```
 
 3. **Access the delopment service on**
