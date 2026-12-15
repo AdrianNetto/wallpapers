@@ -9,8 +9,12 @@ const GITHUB_API_URL = 'https://api.github.com/repos/kitsunebishi/Wallpapers/con
 const RAW_BASE_URL = 'https://raw.githubusercontent.com/kitsunebishi/Wallpapers/main/images/';
 
 async function fetchWallpapers(): Promise<Wallpaper[]> {
-  const response = await fetch(GITHUB_API_URL);
-  if (!response.ok) throw new Error('Failed to fetch wallpapers');
+  const token = process.env.GITHUB_TOKEN;
+  const response = await fetch(GITHUB_API_URL, {
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+    next: { revalidate: 3600 },
+  });
+  if (!response.ok) throw new Error(`Failed to fetch wallpapers (${response.status})`);
   
   const files = await response.json();
 
