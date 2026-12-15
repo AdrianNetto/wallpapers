@@ -1,5 +1,3 @@
-import type { ReadonlyURLSearchParams } from 'next/navigation'
-
 declare module 'next' {
   interface PageProps {
     params: Record<string, string>
@@ -7,7 +5,7 @@ declare module 'next' {
   }
 }
 
-interface Wallpaper {
+export interface Wallpaper {
   id: string
   url: string
 }
