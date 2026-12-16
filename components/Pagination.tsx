@@ -1,20 +1,19 @@
 import Link from 'next/link'
-import { galleryHref } from '@/lib/catalog'
 
 export default function Pagination({
   page,
   totalPages,
-  search,
+  href,
 }: {
   page: number
   totalPages: number
-  search: string
+  href: (page: number) => string
 }) {
   return (
     <nav aria-label="Pages" className="grid grid-cols-3 items-center py-14 sm:py-20">
       {page > 1 && (
         <Link
-          href={galleryHref(page - 1, search)}
+          href={href(page - 1)}
           rel="prev"
           className="button-line justify-self-start"
         >
@@ -26,7 +25,7 @@ export default function Pagination({
       </p>
       {page < totalPages && (
         <Link
-          href={galleryHref(page + 1, search)}
+          href={href(page + 1)}
           rel="next"
           className="button-line col-start-3 justify-self-end"
         >

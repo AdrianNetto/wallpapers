@@ -2,6 +2,7 @@ import Link from 'next/link'
 import Artwork from '@/components/Artwork'
 import DownloadButton from '@/components/DownloadButton'
 import { catalogNumber, ratioLabel, resolutionLabel, sizeLabel } from '@/lib/catalog'
+import { COLORS, colorFamily } from '@/lib/filters'
 import type { Wallpaper } from '@/types/next'
 
 function Neighbor({ wallpaper, rel }: { wallpaper?: Wallpaper; rel: 'prev' | 'next' }) {
@@ -68,11 +69,28 @@ export default function InfoPanel({
 
       {wallpaper.colors && (
         <ul aria-label="Dominant colors" className="flex gap-1.5">
-          {wallpaper.colors.map((color, i) => (
-            <li key={i} title={color} className="swatch" style={{ backgroundColor: color }}>
-              <span className="sr-only">{color}</span>
-            </li>
-          ))}
+          {wallpaper.colors.map((color, i) => {
+            const family = colorFamily(color)
+            const label = COLORS.find((c) => c.id === family)?.label.toLowerCase()
+            if (!family) {
+              return (
+                <li key={i} title={color} className="swatch" style={{ backgroundColor: color }}>
+                  <span className="sr-only">{color}</span>
+                </li>
+              )
+            }
+            return (
+              <li key={i} className="flex flex-1">
+                <Link
+                  href={`/?color=${family}`}
+                  title={`More ${label} wallpapers`}
+                  aria-label={`More ${label} wallpapers`}
+                  className="swatch swatch-link"
+                  style={{ backgroundColor: color }}
+                />
+              </li>
+            )
+          })}
         </ul>
       )}
 

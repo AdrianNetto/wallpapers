@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import type { Filters } from '@/lib/filters'
 import type { Wallpaper } from '@/types/next'
 
 export const ITEMS_PER_PAGE = 24
@@ -19,10 +20,12 @@ export function aspectRatio({ width, height }: Wallpaper) {
   return width && height ? width / height : DEFAULT_RATIO
 }
 
-export function galleryHref(page: number, search = '') {
+export function galleryHref(page: number, options: Filters & { search?: string } = {}) {
   const params = new URLSearchParams()
   if (page > 1) params.set('page', String(page))
-  if (search) params.set('search', search)
+  for (const [name, value] of Object.entries(options)) {
+    if (value) params.set(name, value)
+  }
   const query = params.toString()
   return query ? `/?${query}` : '/'
 }
