@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+
+      # No packageManager field in package.json, so the version is pinned here.
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12
+
+      # Node 24 strips TypeScript types, which `node --test` needs for .test.ts files.
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm test
+
+      - run: pnpm build
+        env:
+          # Avoids the 60 req/h anonymous GitHub API limit during the build.
+          GITHUB_TOKEN: ${{ github.token }}
