@@ -1,26 +1,655 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --color-*: initial;
+  --color-base: #0b0a0a;
+  --color-raised: #171615;
+  --color-line: rgb(255 255 255 / 0.08);
+  --color-line-strong: rgb(255 255 255 / 0.2);
+  --color-ink: #ececea;
+  --color-muted: #8d8d93;
+  --color-accent: #c9a96e;
+  --color-accent-light: #dbc08d;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --font-serif: var(--font-bodoni);
+  --font-sans: var(--font-hanken);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+:root {
+  --header: 4.0625rem;
+  --quiet: cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+@layer base {
+  html {
+    background: var(--color-base);
+  }
+
+  body {
+    position: relative;
+    isolation: isolate;
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+
+  /* Film grain. Sits behind the content, so it never touches the artwork. */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0.05;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.4 -.35'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  a,
+  button {
+    text-underline-offset: 0.3em;
+    text-decoration-thickness: 1px;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+
+  kbd {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.375rem;
+    height: 1.375rem;
+    padding-inline: 0.3125rem;
+    border: 1px solid var(--color-line-strong);
+    border-radius: 3px;
+    color: var(--color-muted);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    line-height: 1;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  .wrap {
+    width: 100%;
+    max-width: 120rem;
+    margin-inline: auto;
+    padding-inline: clamp(1rem, 2.5vw, 3rem);
+  }
+
+  .label {
+    color: var(--color-muted);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  /* Bodoni Moda thins its hairlines as it grows. A smaller optical size keeps them
+     readable in light text on a dark ground. */
+  .wordmark,
+  .title,
+  .display {
+    font-family: var(--font-serif);
+    font-variation-settings: 'opsz' 28;
+    letter-spacing: -0.02em;
+  }
+
+  .wordmark {
+    display: block;
+    flex: none;
+    font-size: 1.375rem;
+    font-variation-settings: 'opsz' 11;
+  }
+
+  .display {
+    font-size: clamp(2.75rem, 7vw, 7rem);
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+
+  /* The W carries wide side bearings: pull it to the margin and to the next letter */
+  .wordmark::first-letter,
+  .display::first-letter {
+    margin-right: -0.07em;
+    margin-left: -0.03em;
+  }
+
+  /* Header */
+
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    height: var(--header);
+    border-bottom: 1px solid transparent;
+    transition:
+      background-color 250ms,
+      border-color 250ms;
+    view-transition-name: site-header;
+  }
+
+  .site-header[data-scrolled='true'] {
+    border-color: var(--color-line);
+    background: rgb(11 10 10 / 0.82);
+    backdrop-filter: blur(12px);
+  }
+
+  .search {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: clamp(12.75rem, 24vw, 18rem);
+    min-width: 0;
+    height: 2.5rem;
+    padding-inline: 0.625rem;
+    border: 1px solid var(--color-line-strong);
+    border-radius: 4px;
+    background: rgb(11 10 10 / 0.6);
+    color: var(--color-muted);
+    transition: border-color 200ms;
+  }
+
+  .search:hover {
+    border-color: rgb(255 255 255 / 0.32);
+  }
+
+  .search:focus-within {
+    border-color: var(--color-accent);
+    outline: 1px solid var(--color-accent);
+  }
+
+  .search svg {
+    flex: none;
+  }
+
+  .search:focus-within kbd {
+    visibility: hidden;
+  }
+
+  /* Buttons */
+
+  .button-solid,
+  .button-line {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.5rem 1.25rem;
+    border: 1px solid transparent;
+    border-radius: 3px;
+    font-weight: 500;
+    transition:
+      background-color 200ms,
+      border-color 200ms;
+  }
+
+  .button-solid {
+    background: var(--color-accent);
+    color: var(--color-base);
+    font-weight: 600;
+  }
+
+  .button-solid:hover {
+    background: var(--color-accent-light);
+  }
+
+  .button-line {
+    border-color: var(--color-line-strong);
+  }
+
+  .button-line:hover {
+    border-color: var(--color-accent);
+    background: var(--color-raised);
+  }
+
+  .icon-button {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin: -0.5rem;
+    border-radius: 3px;
+    pointer-events: auto;
+    transition: color 200ms;
+  }
+
+  .icon-button:hover,
+  .icon-button[data-status='downloading'] {
+    color: var(--color-accent);
+  }
+
+  .icon-button:focus-visible {
+    outline-offset: -4px;
+  }
+
+  .icon-button[data-status='downloading'] {
+    animation: breathe 1.2s ease-in-out infinite alternate;
+  }
+
+  /* Artwork */
+
+  .artwork {
+    position: relative;
+    overflow: hidden;
+    background: var(--color-raised) center / cover;
+  }
+
+  /* Smooths the tiny preview, which would look blocky stretched to this size */
+  .artwork::before {
+    content: '';
+    position: absolute;
+    inset: -2rem;
+    background: inherit;
+    filter: blur(1rem);
+  }
+
+  .fade-in {
+    opacity: 0;
+    transition:
+      opacity 500ms var(--quiet),
+      filter 250ms var(--quiet);
+  }
+
+  .fade-in[data-loaded='true'] {
+    opacity: 1;
+  }
+
+  /* Hero: runs under the header */
+
+  .hero {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    height: clamp(28rem, 82svh, 60rem);
+    margin-top: calc(-1 * var(--header));
+  }
+
+  /* Fades out instead of ending in a flat color, so the grain carries through */
+  .hero-art {
+    position: absolute;
+    inset: 0;
+    background-color: transparent;
+    mask-image: linear-gradient(to top, transparent 8%, rgb(0 0 0 / 0.3) 44%, black 72%);
+  }
+
+  @media (min-width: 900px) {
+    .hero-art {
+      mask-image: linear-gradient(to top, transparent, rgb(0 0 0 / 0.3) 26%, black 56%);
+    }
+  }
+
+  .hero-art img {
+    object-position: 50% 25%;
+  }
+
+  .hero-shade {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, rgb(11 10 10 / 0.6), transparent 9rem);
+  }
+
+  /* Gallery: full rows of equal height, widths set by each image's ratio */
+
+  .gallery {
+    --gap: 0.75rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--gap);
+  }
+
+  .tile {
+    --n: 1;
+    --share: 1;
+    position: relative;
+    overflow: hidden;
+    width: calc((100% - (var(--n) - 1) * var(--gap)) * var(--share));
+    border-radius: 2px;
+  }
+
+  /* Hairline over the image edge */
+  .tile::after,
+  .stage-art::after,
+  .neighbor::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 1px solid var(--color-line);
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  .tile:has(> a:focus-visible)::after {
+    border: 2px solid var(--color-accent);
+  }
+
+  .tile > a:focus-visible {
+    outline: none;
+  }
+
+  .tile-caption {
+    position: absolute;
+    inset: auto 0 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding: 3rem 1rem 0.875rem;
+    background: linear-gradient(to top, rgb(11 10 10 / 0.88), rgb(11 10 10 / 0.6) 50%, transparent);
+    pointer-events: none;
+  }
+
+  /* Touch screens keep the caption in view. With a mouse it slides in. */
+  @media (hover: hover) {
+    .tile-caption {
+      opacity: 0;
+      transform: translateY(0.75rem);
+      transition:
+        opacity 250ms var(--quiet),
+        transform 250ms var(--quiet);
+    }
+
+    .tile:hover .tile-caption,
+    .tile:focus-within .tile-caption {
+      opacity: 1;
+      transform: none;
+    }
+
+    .tile:hover img,
+    a:hover > .neighbor img {
+      filter: brightness(1.1);
+    }
+  }
+
+  .tile[data-reveal] {
+    transition:
+      opacity 600ms var(--quiet),
+      transform 600ms var(--quiet);
+  }
+
+  .tile[data-reveal='waiting'] {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+
+  @media (min-width: 600px) {
+    .tile {
+      --n: var(--tablet-n);
+      --share: var(--tablet);
+    }
+  }
+
+  @media (min-width: 900px) {
+    .tile {
+      --n: var(--laptop-n);
+      --share: var(--laptop);
+    }
+  }
+
+  @media (min-width: 1200px) {
+    .tile {
+      --n: var(--desktop-n);
+      --share: var(--desktop);
+    }
+  }
+
+  /* Detail: the art on a dark stage, lit by a blurred copy of itself */
+
+  .detail {
+    position: relative;
+    flex: 1;
+    display: grid;
+    margin-top: calc(-1 * var(--header));
+    padding-top: var(--header);
+  }
+
+  .ambient {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    height: 32rem;
+    overflow: hidden;
+    opacity: 0.18;
+    mask-image: linear-gradient(to bottom, black 40%, transparent);
+  }
+
+  .ambient div {
+    position: absolute;
+    inset: -8rem;
+    background: center / cover;
+    filter: blur(60px);
+  }
+
+  .stage {
+    display: grid;
+    place-items: center;
+    padding: 0.75rem clamp(1rem, 2.5vw, 3rem) 2rem;
+  }
+
+  .stage-art {
+    width: min(100%, 76svh * var(--ratio));
+    border-radius: 2px;
+    box-shadow: 0 2rem 6rem rgb(0 0 0 / 0.45);
+  }
+
+  .panel {
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+    width: 100%;
+    max-width: 36rem;
+    margin-inline: auto;
+    padding: 0.5rem clamp(1rem, 2.5vw, 3rem) 4rem;
+  }
+
+  @media (min-width: 1024px) {
+    .detail {
+      grid-template-columns: minmax(0, 1fr) 23rem;
+    }
+
+    .ambient {
+      height: auto;
+      opacity: 0.26;
+    }
+
+    .stage {
+      position: sticky;
+      top: var(--header);
+      height: calc(100svh - var(--header));
+      padding-block: 1rem 2.5rem;
+    }
+
+    .stage-art {
+      width: min(100%, (100svh - var(--header) - 3.5rem) * var(--ratio));
+    }
+
+    .panel {
+      justify-content: center;
+      max-width: none;
+      margin-top: calc(-1 * var(--header));
+      padding: calc(var(--header) + 1.5rem) 2rem 2.5rem;
+      border-left: 1px solid var(--color-line);
+      background: rgb(11 10 10 / 0.65);
+    }
+  }
+
+  .shortcuts kbd:last-of-type {
+    margin-right: 0.25rem;
+  }
+
+  .swatch {
+    flex: 1;
+    height: 2.25rem;
+    border-radius: 2px;
+    box-shadow: inset 0 0 0 1px var(--color-line-strong);
+  }
+
+  .swatch-link {
+    display: block;
+    width: 100%;
+    transition: box-shadow 200ms;
+  }
+
+  .swatch-link:hover {
+    box-shadow: inset 0 0 0 1px var(--color-accent);
+  }
+
+  /* Filters */
+
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 2rem;
+  }
+
+  .filter-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 1rem;
+  }
+
+  .filter-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 0.25rem;
+  }
+
+  .filter-option,
+  .filter-swatch,
+  .filter-clear {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    transition: color 200ms;
+  }
+
+  .filter-option,
+  .filter-clear {
+    padding-inline: 0.5rem;
+    color: var(--color-muted);
+    font-size: 0.8125rem;
+    border-radius: 2px;
+  }
+
+  .filter-clear {
+    margin-left: -0.5rem;
+  }
+
+  .filter-option:hover,
+  .filter-clear:hover {
+    color: var(--color-ink);
+  }
+
+  .filter-option[aria-current='true'] {
+    color: var(--color-accent);
+    text-decoration: underline;
+  }
+
+  .filter-swatch {
+    justify-content: center;
+    min-width: 2.25rem;
+  }
+
+  .filter-swatch span {
+    width: 1.125rem;
+    height: 1.125rem;
+    border-radius: 2px;
+    box-shadow: inset 0 0 0 1px var(--color-line-strong);
+    transition: box-shadow 200ms;
+  }
+
+  .filter-swatch:hover span {
+    box-shadow: 0 0 0 2px var(--color-base), 0 0 0 3px var(--color-line-strong);
+  }
+
+  .filter-swatch[aria-current='true'] span {
+    box-shadow: 0 0 0 2px var(--color-base), 0 0 0 4px var(--color-accent);
+  }
+
+  @media (min-width: 900px) {
+    .filter-option,
+    .filter-swatch,
+    .filter-clear {
+      min-height: 2.25rem;
+    }
+  }
+
+  .neighbor {
+    aspect-ratio: 16 / 10;
+    border-radius: 2px;
+  }
+
+  .shortcuts {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 0.75rem;
+    color: var(--color-muted);
+    font-size: 0.75rem;
+  }
+
+  @media (hover: none) {
+    .shortcuts,
+    .search kbd {
+      display: none;
+    }
+  }
+
+  @media (scripting: none) {
+    .fade-in {
+      opacity: 1;
+    }
+  }
+}
+
+@keyframes breathe {
+  to {
+    opacity: 0.4;
+  }
+}
+
+/* Page changes: the rest of the page fades while the artwork moves into place */
+
+::view-transition-old(.page),
+::view-transition-new(.page) {
+  animation-duration: 250ms;
+}
+
+::view-transition-group(.morph) {
+  z-index: 1;
+  animation-duration: 420ms;
+  animation-timing-function: cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+::view-transition-group(site-header) {
+  z-index: 2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
 }

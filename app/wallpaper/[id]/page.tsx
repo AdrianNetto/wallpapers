@@ -1,65 +1,86 @@
+import { ViewTransition, type CSSProperties } from 'react'
+import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import Image from 'next/image'
-import { FiChevronLeft } from 'react-icons/fi'
-import Link from 'next/link'
-import { wallpapersPromise } from '@/data/wallpapers'
-import DownloadButton from '@/components/DownloadButton'
+import Artwork from '@/components/Artwork'
+import Header from '@/components/Header'
+import InfoPanel from '@/components/InfoPanel'
+import KeyboardNav from '@/components/KeyboardNav'
+import { getWallpapers } from '@/data/wallpapers'
+import {
+  ITEMS_PER_PAGE,
+  altText,
+  aspectRatio,
+  catalogNumber,
+  galleryHref,
+  socialMetadata,
+} from '@/lib/catalog'
+
+type Props = { params: Promise<{ id: string }> }
+
+const wallpaperHref = (wallpaper?: { id: string }) =>
+  wallpaper && `/wallpaper/${wallpaper.id}`
 
 export async function generateStaticParams() {
-  const wallpapers = await wallpapersPromise
+  const wallpapers = await getWallpapers()
   return wallpapers.map((wallpaper) => ({
     id: wallpaper.id,
   }))
 }
 
-export default async function WallpaperDetail({ params }: {params: Promise<{ id: string }>}) {
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params
-  const wallpapers = await wallpapersPromise
+  const wallpaper = (await getWallpapers()).find((wp) => wp.id === id)
+  if (!wallpaper) return { title: 'Not found' }
 
-  const isValidId = /^\d{5}$/.test(id)
-  if (!isValidId) {
-    notFound()
-  }
+  const title = catalogNumber(id)
+  const size =
+    wallpaper.width && wallpaper.height
+      ? ` at ${wallpaper.width} × ${wallpaper.height} pixels`
+      : ''
+  const description = `${altText(id)}, ready to download${size}.`
+  return { title, description, ...socialMetadata(title, description, wallpaper) }
+}
 
-  const wallpaper = wallpapers.find((wp) => wp.id === id)
+export default async function WallpaperDetail({ params }: Props) {
+  const { id } = await params
+  const wallpapers = await getWallpapers()
+  const index = wallpapers.findIndex((wp) => wp.id === id)
+  if (index === -1) notFound()
 
-  if (!wallpaper) {
-    notFound()
-  }
+  const wallpaper = wallpapers[index]
+  const previous = wallpapers[index - 1]
+  const next = wallpapers[index + 1]
+  const ratio = aspectRatio(wallpaper)
+  const back = galleryHref(Math.floor(index / ITEMS_PER_PAGE) + 1)
 
   return (
-    <div className="min-h-screen bg-gray-900 text-gray-100">
-      <div className="container mx-auto px-4 py-8">
-        <Link
-          href="/"
-          className="inline-flex items-center text-pink-400 hover:text-pink-300 mb-6 transition-colors"
-        >
-          <FiChevronLeft className="mr-1" /> Back to gallery
-        </Link>
-
-        <div className="bg-gray-800 rounded-xl overflow-hidden border-2 border-purple-600">
-          <div className="p-4">
-            <div className="relative" style={{ paddingBottom: '56.25%' }}>
-              <Image
-                src={wallpaper.url}
-                alt={`Wallpaper ${wallpaper.id}`}
-                fill
-                className="object-contain"
-                priority
-                sizes="(max-width: 768px) 100vw, 80vw"
+    <>
+      <KeyboardNav
+        previous={wallpaperHref(previous)}
+        next={wallpaperHref(next)}
+        back={back}
+      />
+      <Header />
+      <ViewTransition key={id} enter="page" exit="page" default="none">
+        <main className="detail" style={{ '--ratio': ratio } as CSSProperties}>
+          {wallpaper.blur && (
+            <div aria-hidden="true" className="ambient">
+              <div style={{ backgroundImage: `url(${wallpaper.blur})` }} />
+            </div>
+          )}
+          <div className="stage">
+            <ViewTransition name={`wallpaper-${id}`} share="morph" default="none">
+              <Artwork
+                wallpaper={wallpaper}
+                preload
+                className="stage-art"
+                sizes={`(min-width: 1024px) min(calc(100vw - 28rem), ${Math.ceil(ratio * 100)}vh), 100vw`}
               />
-            </div>
+            </ViewTransition>
           </div>
-          <div className="p-6 border-t border-gray-700">
-            <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-              <h2 className="text-2xl font-bold text-purple-300 font-mono">
-                {wallpaper.id}
-              </h2>
-              <DownloadButton wallpaper={wallpaper}/>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+          <InfoPanel wallpaper={wallpaper} previous={previous} next={next} back={back} />
+        </main>
+      </ViewTransition>
+    </>
   )
 }

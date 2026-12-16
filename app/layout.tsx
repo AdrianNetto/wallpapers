@@ -1,21 +1,33 @@
-import type { Metadata } from 'next'
-import { Geist, Geist_Mono } from 'next/font/google'
+import type { Metadata, Viewport } from 'next'
+import { Bodoni_Moda, Geist_Mono, Hanken_Grotesk } from 'next/font/google'
 import './globals.css'
-import { Analytics } from "@vercel/analytics/next"
+import { Analytics } from '@vercel/analytics/next'
+import Footer from '@/components/Footer'
+import { getWallpapers } from '@/data/wallpapers'
+import { socialMetadata } from '@/lib/catalog'
 
-const geistSans = Geist({
-  variable: '--font-geist-sans',
+const bodoni = Bodoni_Moda({
   subsets: ['latin'],
+  axes: ['opsz'],
+  variable: '--font-bodoni',
 })
 
-const geistMono = Geist_Mono({
-  variable: '--font-geist-mono',
-  subsets: ['latin'],
-})
+const hanken = Hanken_Grotesk({ subsets: ['latin'], variable: '--font-hanken' })
 
-export const metadata: Metadata = {
-  title: 'Wallpapers Gallery',
-  description: 'Wallpapers Gallery - Explore a collection of wallpapers',
+const geistMono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono' })
+
+export const viewport: Viewport = { themeColor: '#0b0a0a', colorScheme: 'dark' }
+
+export async function generateMetadata(): Promise<Metadata> {
+  const wallpapers = await getWallpapers()
+  const title = 'Wallpapers'
+  const description = `${wallpapers.length} anime and illustration wallpapers, numbered and ready to download in full resolution.`
+
+  return {
+    title: { default: title, template: `%s | ${title}` },
+    description,
+    ...socialMetadata(title, description, wallpapers[0]),
+  }
 }
 
 export default function RootLayout({
@@ -24,11 +36,10 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en">
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-      >
+    <html lang="en" className={`${bodoni.variable} ${hanken.variable} ${geistMono.variable}`}>
+      <body className="flex min-h-svh flex-col antialiased">
         {children}
+        <Footer />
         <Analytics />
       </body>
     </html>
