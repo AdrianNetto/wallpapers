@@ -7,7 +7,7 @@ const MAX_RETRIES = 3
 const RETRY_DELAY = 2000
 
 /**
- * next/image that fades in once loaded. Priority images appear straight away.
+ * next/image that fades in once loaded. Preloaded images appear straight away.
  *
  * Some originals are over 20 MB, and the image optimizer gives up when one is
  * slow to download. That is usually temporary, so failed images are retried.
@@ -35,7 +35,8 @@ export default function FadeImage({ alt, className = '', ...props }: ImageProps)
       key={retries}
       {...props}
       alt={alt}
-      className={props.priority ? className : `fade-in ${className}`}
+      fetchPriority={props.preload ? 'high' : undefined}
+      className={props.preload ? className : `fade-in ${className}`}
       data-loaded={loaded || gaveUp}
       onLoad={() => setLoaded(true)}
       onError={() => setFailed(true)}

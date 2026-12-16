@@ -1,21 +1,36 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { DownloadIcon } from '@/components/icons'
+import { catalogNumber } from '@/lib/catalog'
+import { isShortcut } from '@/lib/shortcuts'
 
 type Status = 'idle' | 'downloading' | 'failed'
 
 const LABELS: Record<Status, string> = {
   idle: 'Download HD',
   downloading: 'Downloading…',
-  failed: 'Download failed, try again',
+  failed: 'Failed, try again',
 }
 
-export default function DownloadButton({
-  wallpaper,
-}: {
+type Props = {
   wallpaper: { id: string; url: string }
-}) {
+  /** Small icon-only version, for the gallery */
+  compact?: boolean
+}
+
+export default function DownloadButton({ wallpaper, compact = false }: Props) {
+  const button = useRef<HTMLButtonElement>(null)
   const [status, setStatus] = useState<Status>('idle')
+
+  useEffect(() => {
+    if (compact) return
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key.toLowerCase() === 'd' && isShortcut(event)) button.current?.click()
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [compact])
 
   async function handleDownload() {
     if (status === 'downloading') return
@@ -38,8 +53,30 @@ export default function DownloadButton({
     }
   }
 
+  if (compact) {
+    return (
+      <button
+        type="button"
+        onClick={handleDownload}
+        aria-label={`${LABELS[status]}: ${catalogNumber(wallpaper.id)}`}
+        title={LABELS[status]}
+        data-status={status}
+        className="icon-button"
+      >
+        <DownloadIcon />
+      </button>
+    )
+  }
+
   return (
-    <button type="button" onClick={handleDownload} className="text-link self-start py-2 sm:self-auto">
+    <button
+      ref={button}
+      type="button"
+      onClick={handleDownload}
+      aria-keyshortcuts="D"
+      className="button-solid"
+    >
+      <DownloadIcon />
       <span aria-live="polite">{LABELS[status]}</span>
     </button>
   )

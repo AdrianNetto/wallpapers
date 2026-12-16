@@ -5,15 +5,16 @@ export default function NotFound() {
   return (
     <>
       <Header />
-      <main className="py-10">
-        <h1 className="text-3xl">This page does not exist</h1>
-        <p className="mt-3">
-          Check the number, or{' '}
-          <Link href="/" className="text-link underline">
-            browse all wallpapers
-          </Link>
-          .
+      <main className="wrap py-20">
+        <h1 className="title text-4xl sm:text-5xl">
+          This page does not exist
+        </h1>
+        <p className="mt-5 mb-8 text-base text-muted">
+          Check the number, or look through the whole collection.
         </p>
+        <Link href="/" className="button-line">
+          Browse wallpapers
+        </Link>
       </main>
     </>
   )

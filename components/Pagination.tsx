@@ -11,17 +11,25 @@ export default function Pagination({
   search: string
 }) {
   return (
-    <nav aria-label="Pages" className="flex items-baseline gap-6 py-10 sm:py-14">
+    <nav aria-label="Pages" className="grid grid-cols-3 items-center py-14 sm:py-20">
       {page > 1 && (
-        <Link href={galleryHref(page - 1, search)} rel="prev" className="text-link py-2">
+        <Link
+          href={galleryHref(page - 1, search)}
+          rel="prev"
+          className="button-line justify-self-start"
+        >
           Previous
         </Link>
       )}
-      <span>
-        Page {page} of {totalPages}
-      </span>
+      <p className="col-start-2 text-center font-mono text-muted">
+        Page <span className="text-accent">{page}</span> of {totalPages}
+      </p>
       {page < totalPages && (
-        <Link href={galleryHref(page + 1, search)} rel="next" className="text-link py-2">
+        <Link
+          href={galleryHref(page + 1, search)}
+          rel="next"
+          className="button-line col-start-3 justify-self-end"
+        >
           Next
         </Link>
       )}
