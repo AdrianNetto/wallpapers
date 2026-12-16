@@ -1,11 +1,22 @@
 import Link from 'next/link'
 import Artwork from '@/components/Artwork'
 import DownloadButton from '@/components/DownloadButton'
-import { catalogNumber, ratioLabel, resolutionLabel, sizeLabel } from '@/lib/catalog'
+import {
+  catalogNumber,
+  ratioLabel,
+  resolutionLabel,
+  sizeLabel,
+} from '@/lib/catalog'
 import { COLORS, colorFamily } from '@/lib/filters'
 import type { Wallpaper } from '@/types/next'
 
-function Neighbor({ wallpaper, rel }: { wallpaper?: Wallpaper; rel: 'prev' | 'next' }) {
+function Neighbor({
+  wallpaper,
+  rel,
+}: {
+  wallpaper?: Wallpaper
+  rel: 'prev' | 'next'
+}) {
   if (!wallpaper) return <div />
   const label = rel === 'prev' ? 'Previous' : 'Next'
   return (
@@ -16,10 +27,19 @@ function Neighbor({ wallpaper, rel }: { wallpaper?: Wallpaper; rel: 'prev' | 'ne
       aria-label={`${label}: ${catalogNumber(wallpaper.id)}`}
       className="group block"
     >
-      <Artwork wallpaper={wallpaper} crop sizes="(min-width: 1024px) 160px, 45vw" className="neighbor" />
+      <Artwork
+        wallpaper={wallpaper}
+        crop
+        sizes="(min-width: 1024px) 160px, 45vw"
+        className="neighbor"
+      />
       <span className="mt-2 block text-[0.8125rem] leading-5">
-        <span className="block transition-colors group-hover:text-accent">{label}</span>
-        <span className="block font-mono text-muted">{catalogNumber(wallpaper.id)}</span>
+        <span className="block transition-colors group-hover:text-accent">
+          {label}
+        </span>
+        <span className="block font-mono text-muted">
+          {catalogNumber(wallpaper.id)}
+        </span>
       </span>
     </Link>
   )
@@ -60,7 +80,10 @@ export default function InfoPanel({
 
       <dl className="divide-y divide-line border-y border-line">
         {facts.map(([name, value]) => (
-          <div key={name} className="flex items-baseline justify-between gap-4 py-3">
+          <div
+            key={name}
+            className="flex items-baseline justify-between gap-4 py-3"
+          >
             <dt className="label">{name}</dt>
             <dd className="font-mono text-[0.8125rem]">{value}</dd>
           </div>
@@ -71,10 +94,17 @@ export default function InfoPanel({
         <ul aria-label="Dominant colors" className="flex gap-1.5">
           {wallpaper.colors.map((color, i) => {
             const family = colorFamily(color)
-            const label = COLORS.find((c) => c.id === family)?.label.toLowerCase()
+            const label = COLORS.find(
+              (c) => c.id === family
+            )?.label.toLowerCase()
             if (!family) {
               return (
-                <li key={i} title={color} className="swatch" style={{ backgroundColor: color }}>
+                <li
+                  key={i}
+                  title={color}
+                  className="swatch"
+                  style={{ backgroundColor: color }}
+                >
                   <span className="sr-only">{color}</span>
                 </li>
               )
@@ -96,7 +126,12 @@ export default function InfoPanel({
 
       <div className="flex flex-col gap-3">
         <DownloadButton wallpaper={{ id: wallpaper.id, url: wallpaper.url }} />
-        <a href={wallpaper.url} target="_blank" rel="noopener" className="button-line">
+        <a
+          href={wallpaper.url}
+          target="_blank"
+          rel="noopener"
+          className="button-line"
+        >
           Open original
         </a>
       </div>

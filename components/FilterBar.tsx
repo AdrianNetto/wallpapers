@@ -61,7 +61,10 @@ export default function FilterBar({
             return (
               <li key={color.id}>
                 <Link
-                  href={href({ ...filters, color: current ? undefined : color.id })}
+                  href={href({
+                    ...filters,
+                    color: current ? undefined : color.id,
+                  })}
                   title={color.label}
                   aria-label={color.label}
                   aria-current={current ? 'true' : undefined}
