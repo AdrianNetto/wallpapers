@@ -5,7 +5,7 @@ import Artwork from '@/components/Artwork'
 import Header from '@/components/Header'
 import InfoPanel from '@/components/InfoPanel'
 import KeyboardNav from '@/components/KeyboardNav'
-import { wallpapersPromise } from '@/data/wallpapers'
+import { getWallpapers } from '@/data/wallpapers'
 import {
   ITEMS_PER_PAGE,
   altText,
@@ -21,7 +21,7 @@ const wallpaperHref = (wallpaper?: { id: string }) =>
   wallpaper && `/wallpaper/${wallpaper.id}`
 
 export async function generateStaticParams() {
-  const wallpapers = await wallpapersPromise
+  const wallpapers = await getWallpapers()
   return wallpapers.map((wallpaper) => ({
     id: wallpaper.id,
   }))
@@ -29,7 +29,7 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params
-  const wallpaper = (await wallpapersPromise).find((wp) => wp.id === id)
+  const wallpaper = (await getWallpapers()).find((wp) => wp.id === id)
   if (!wallpaper) return { title: 'Not found' }
 
   const title = catalogNumber(id)
@@ -43,7 +43,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function WallpaperDetail({ params }: Props) {
   const { id } = await params
-  const wallpapers = await wallpapersPromise
+  const wallpapers = await getWallpapers()
   const index = wallpapers.findIndex((wp) => wp.id === id)
   if (index === -1) notFound()
 

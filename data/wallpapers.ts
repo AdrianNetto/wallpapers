@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import type { Wallpaper } from '@/types/next';
 import catalog from './catalog.json';
 
@@ -11,7 +12,7 @@ const CATALOG: Record<
 const GITHUB_API_URL = 'https://api.github.com/repos/kitsunebishi/Wallpapers/contents/images';
 const RAW_BASE_URL = 'https://raw.githubusercontent.com/kitsunebishi/Wallpapers/main/images/';
 
-async function fetchWallpapers(): Promise<Wallpaper[]> {
+export const getWallpapers = cache(async (): Promise<Wallpaper[]> => {
   const token = process.env.GITHUB_TOKEN;
   const response = await fetch(GITHUB_API_URL, {
     headers: token ? { Authorization: `Bearer ${token}` } : {},
@@ -37,7 +38,4 @@ async function fetchWallpapers(): Promise<Wallpaper[]> {
         blur: details && `data:image/webp;base64,${details.blur}`,
       };
     });
-}
-
-export const wallpapersPromise = fetchWallpapers();
-export default fetchWallpapers;
+});

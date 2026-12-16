@@ -3,7 +3,7 @@ import { Bodoni_Moda, Geist_Mono, Hanken_Grotesk } from 'next/font/google'
 import './globals.css'
 import { Analytics } from '@vercel/analytics/next'
 import Footer from '@/components/Footer'
-import { wallpapersPromise } from '@/data/wallpapers'
+import { getWallpapers } from '@/data/wallpapers'
 import { socialMetadata } from '@/lib/catalog'
 
 const bodoni = Bodoni_Moda({
@@ -19,7 +19,7 @@ const geistMono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono'
 export const viewport: Viewport = { themeColor: '#0b0a0a', colorScheme: 'dark' }
 
 export async function generateMetadata(): Promise<Metadata> {
-  const wallpapers = await wallpapersPromise
+  const wallpapers = await getWallpapers()
   const title = 'Wallpapers'
   const description = `${wallpapers.length} anime and illustration wallpapers, numbered and ready to download in full resolution.`
 

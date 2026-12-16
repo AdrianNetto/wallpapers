@@ -4,7 +4,7 @@ import Gallery from '@/components/Gallery'
 import Header from '@/components/Header'
 import Hero from '@/components/Hero'
 import Pagination from '@/components/Pagination'
-import { wallpapersPromise } from '@/data/wallpapers'
+import { getWallpapers } from '@/data/wallpapers'
 import { ITEMS_PER_PAGE, pickOfTheDay } from '@/lib/catalog'
 
 type Param = string | string[] | undefined
@@ -21,7 +21,7 @@ export default async function Home({
   // Accept the number as printed in the captions, e.g. "No. 0042"
   const query = search.replace(/^no\.?\s*/i, '')
 
-  const wallpapers = await wallpapersPromise
+  const wallpapers = await getWallpapers()
   const matches = query
     ? wallpapers.filter((wallpaper) => wallpaper.id.includes(query))
     : wallpapers
