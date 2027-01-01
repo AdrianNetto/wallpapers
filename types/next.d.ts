@@ -7,7 +7,12 @@ declare module 'next' {
 
 export interface Wallpaper {
   id: string
+  /** The original file, only for downloads */
   url: string
+  /** WebP, 600 pixels wide */
+  thumbnail: string
+  /** WebP, 1600 pixels wide */
+  preview: string
   /** File size in bytes */
   bytes: number
   /** File format, e.g. "PNG" */

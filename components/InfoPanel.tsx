@@ -27,12 +27,7 @@ function Neighbor({
       aria-label={`${label}: ${catalogNumber(wallpaper.id)}`}
       className="group block"
     >
-      <Artwork
-        wallpaper={wallpaper}
-        crop
-        sizes="(min-width: 1024px) 160px, 45vw"
-        className="neighbor"
-      />
+      <Artwork wallpaper={wallpaper} crop className="neighbor" />
       <span className="mt-2 block text-[0.8125rem] leading-5">
         <span className="block transition-colors group-hover:text-accent">
           {label}

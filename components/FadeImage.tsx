@@ -8,9 +8,7 @@ const RETRY_DELAY = 2000
 
 /**
  * next/image that fades in once loaded. Preloaded images appear straight away.
- *
- * Some originals are over 20 MB, and the image optimizer gives up when one is
- * slow to download. That is usually temporary, so failed images are retried.
+ * Images that fail to load, for example on an unstable connection, are retried.
  */
 export default function FadeImage({ alt, className = '', ...props }: ImageProps) {
   const [loaded, setLoaded] = useState(false)

@@ -6,6 +6,8 @@ import { applyFilters, colorFamily, parseFilters } from './filters.ts'
 const wp = (id: string, extra: Partial<Wallpaper> = {}): Wallpaper => ({
   id,
   url: `https://example.com/${id}`,
+  thumbnail: `/wallpapers/600/${id}.webp`,
+  preview: `/wallpapers/1600/${id}.webp`,
   bytes: 1,
   format: 'PNG',
   ...extra,

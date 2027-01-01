@@ -72,9 +72,9 @@ export default async function WallpaperDetail({ params }: Props) {
             <ViewTransition name={`wallpaper-${id}`} share="morph" default="none">
               <Artwork
                 wallpaper={wallpaper}
+                large
                 preload
                 className="stage-art"
-                sizes={`(min-width: 1024px) min(calc(100vw - 28rem), ${Math.ceil(ratio * 100)}vh), 100vw`}
               />
             </ViewTransition>
           </div>

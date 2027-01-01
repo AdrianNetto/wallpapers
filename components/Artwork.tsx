@@ -8,14 +8,17 @@ type Props = {
   className?: string
   /** Fill the box given by CSS instead of keeping the wallpaper's proportions */
   crop?: boolean
-} & Pick<ImageProps, 'sizes' | 'preload'>
+  /** Use the large preview instead of the thumbnail */
+  large?: boolean
+} & Pick<ImageProps, 'preload'>
 
 /** A wallpaper over its blurred preview, in a box that reserves its space. */
 export default function Artwork({
   wallpaper,
   className = '',
   crop = false,
-  ...image
+  large = false,
+  preload
 }: Props) {
   return (
     <div
@@ -27,11 +30,11 @@ export default function Artwork({
     >
       <FadeImage
         key={wallpaper.id}
-        src={wallpaper.url}
+        src={large ? wallpaper.preview : wallpaper.thumbnail}
         alt={altText(wallpaper.id)}
         fill
         className="object-cover"
-        {...image}
+        preload={preload}
       />
     </div>
   )
