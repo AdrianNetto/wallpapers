@@ -5,7 +5,7 @@ import type { Wallpaper } from '@/types/next'
 export const ITEMS_PER_PAGE = 24
 
 const DEFAULT_RATIO = 16 / 9
-const OG_WIDTH = 1200
+const PREVIEW_WIDTH = 1600
 
 /** "00042" becomes "No. 0042" */
 export function catalogNumber(id: string) {
@@ -93,16 +93,17 @@ export function justify(ratios: number[], pattern: number[]) {
   return cells
 }
 
-/** Open Graph and Twitter tags, using a resized copy of the wallpaper. */
+/** Open Graph and Twitter tags, using the preview of the wallpaper. */
 export function socialMetadata(
   title: string,
   description: string,
   wallpaper: Wallpaper
 ): Pick<Metadata, 'openGraph' | 'twitter'> {
+  const width = Math.min(wallpaper.width ?? PREVIEW_WIDTH, PREVIEW_WIDTH)
   const image = {
-    url: `/_next/image?url=${encodeURIComponent(wallpaper.url)}&w=${OG_WIDTH}&q=75`,
-    width: OG_WIDTH,
-    height: Math.round(OG_WIDTH / aspectRatio(wallpaper)),
+    url: wallpaper.preview,
+    width,
+    height: Math.round(width / aspectRatio(wallpaper)),
     alt: altText(wallpaper.id),
   }
   return {

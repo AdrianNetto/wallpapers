@@ -1,18 +1,30 @@
-// Measures wallpapers that are missing from data/catalog.json: pixel size, five
-// dominant colors and a tiny blurred preview. The GitHub API reports none of these.
+// Prepares wallpapers that are new upstream, so that nothing is resized on demand:
+// - a WebP thumbnail and a WebP preview in public/wallpapers/<width>/
+// - pixel size, five dominant colors and a tiny blurred preview in data/catalog.json
+// Everything is keyed by the Git hash of the original, which survives renames and
+// changes with the content. Wallpapers that are already done are skipped.
 // Usage: node scripts/update-catalog.mjs
 // Uses the copy of sharp that ships with Next.js, so nothing needs installing.
-import { readFileSync, writeFileSync, existsSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 
 const require = createRequire(import.meta.url)
 const sharp = createRequire(require.resolve('next/package.json'))('sharp')
 
 const OUTPUT = new URL('../data/catalog.json', import.meta.url)
+const IMAGES = new URL('../public/wallpapers/', import.meta.url)
+// The widths are also in data/wallpapers.ts
+const VARIANTS = [
+  { width: 600, quality: 75 },
+  { width: 1600, quality: 80 },
+]
 const LIST_URL =
   'https://api.github.com/repos/kitsunebishi/Wallpapers/contents/images'
 const CONCURRENCY = 6
 const COLORS = 5
+const ATTEMPTS = 3
+
+const variantFile = (sha, width) => new URL(`${width}/${sha}.webp`, IMAGES)
 
 const distance = (a, b) =>
   (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2
@@ -56,10 +68,34 @@ function dominantColors(pixels) {
     )
 }
 
-async function measure(url) {
-  const response = await fetch(url)
-  if (!response.ok) throw new Error(`HTTP ${response.status}`)
-  const image = sharp(Buffer.from(await response.arrayBuffer())).rotate()
+async function download(url) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const response = await fetch(url)
+      if (!response.ok) throw new Error(`HTTP ${response.status}`)
+      return Buffer.from(await response.arrayBuffer())
+    } catch (error) {
+      if (attempt === ATTEMPTS) throw error
+      await new Promise((resolve) => setTimeout(resolve, 2000 * attempt))
+    }
+  }
+}
+
+async function resize(original, sha) {
+  for (const { width, quality } of VARIANTS) {
+    const file = variantFile(sha, width)
+    if (existsSync(file)) continue
+    const resized = await sharp(original)
+      .rotate()
+      .resize({ width, withoutEnlargement: true })
+      .webp({ quality })
+      .toBuffer()
+    writeFileSync(file, resized)
+  }
+}
+
+async function measure(original) {
+  const image = sharp(original).rotate()
   const small = await image
     .resize(64, 64, { fit: 'inside' })
     .flatten({ background: '#000' })
@@ -91,14 +127,33 @@ if (!response.ok) throw new Error(`Failed to list wallpapers (${response.status}
 const files = (await response.json()).filter((file) => /\.(png|jpe?g)$/i.test(file.name))
 
 const catalog = existsSync(OUTPUT) ? JSON.parse(readFileSync(OUTPUT, 'utf8')) : {}
-const pending = files.filter((file) => !catalog[file.name])
-console.log(`${files.length} wallpapers, ${pending.length} to measure`)
+const isDone = ({ sha }) =>
+  catalog[sha] && VARIANTS.every(({ width }) => existsSync(variantFile(sha, width)))
+const pending = files.filter((file) => !isDone(file))
+console.log(`${files.length} wallpapers, ${pending.length} to prepare`)
+
+for (const { width } of VARIANTS) {
+  mkdirSync(new URL(`${width}/`, IMAGES), { recursive: true })
+}
+
+/** Called after every wallpaper, so an interrupted run continues where it stopped. */
+function save() {
+  // Some wallpapers are listed twice under different names
+  const lines = [...new Set(files.map((file) => file.sha))]
+    .filter((sha) => catalog[sha])
+    .map((sha) => `  ${JSON.stringify(sha)}: ${JSON.stringify(catalog[sha])}`)
+  writeFileSync(OUTPUT, `{\n${lines.join(',\n')}\n}\n`)
+  return lines.length
+}
 
 await Promise.all(
   Array.from({ length: CONCURRENCY }, async () => {
     for (let file = pending.shift(); file; file = pending.shift()) {
       try {
-        catalog[file.name] = await measure(file.download_url)
+        const original = await download(file.download_url)
+        await resize(original, file.sha)
+        catalog[file.sha] ??= await measure(original)
+        save()
       } catch (error) {
         console.error(`${file.name}: ${error.message}`)
         process.exitCode = 1
@@ -107,8 +162,4 @@ await Promise.all(
   })
 )
 
-const lines = files
-  .filter((file) => catalog[file.name])
-  .map((file) => `  ${JSON.stringify(file.name)}: ${JSON.stringify(catalog[file.name])}`)
-writeFileSync(OUTPUT, `{\n${lines.join(',\n')}\n}\n`)
-console.log(`Saved ${lines.length} entries`)
+console.log(`Saved ${save()} entries`)

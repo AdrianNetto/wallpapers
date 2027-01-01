@@ -6,7 +6,7 @@ import type { Wallpaper } from '@/types/next'
 export default function Hero({ wallpaper, total }: { wallpaper: Wallpaper; total: number }) {
   return (
     <section className="hero">
-      <Artwork wallpaper={wallpaper} crop preload sizes="100vw" className="hero-art" />
+      <Artwork wallpaper={wallpaper} crop large preload className="hero-art" />
       <div className="hero-shade" />
       <div className="wrap relative flex flex-wrap items-end justify-between gap-x-12 gap-y-6 pb-10 sm:pb-14">
         <div>

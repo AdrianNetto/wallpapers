@@ -68,8 +68,8 @@ The wallpaper list comes from the GitHub API, which allows 60 requests an hour w
 
 Built with Next.js, React, Tailwind CSS and TypeScript, and hosted on Vercel.
 
-- **The wallpapers are not in this repo.** They stay in the source repository. The site refreshes the list every hour and resizes images on demand.
-- **Sizes, colors and blurred previews** are measured ahead of time and saved in `data/catalog.json`. When new wallpapers appear, measure them with:
+- **The wallpapers are not in this repo.** They stay in the source repository. The site refreshes the list every hour and links to the originals for downloads.
+- **Thumbnails and previews** are WebP files generated ahead of time in `public/wallpapers`, so Vercel Image Optimization is not used. Sizes, colors and blurred previews are saved in `data/catalog.json`. New wallpapers show up on the site after you run this and commit the result:
 
   ```bash
   node scripts/update-catalog.mjs
